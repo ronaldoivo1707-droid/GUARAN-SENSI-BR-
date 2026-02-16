@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guaraná Sensi BR</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#0f2e0f,#1f4d1f);
+    color:white;
+    text-align:center;
+}
+
+header{
+    padding:20px;
+    background:#0d260d;
+    font-size:26px;
+    font-weight:bold;
+    color:#7CFC00;
+    box-shadow:0 0 15px #00ff00;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+    padding:20px;
+}
+
+.card{
+    background:#163d16;
+    margin:20px 0;
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 0 15px rgba(0,255,0,0.3);
+}
+
+select,input,button{
+    padding:10px;
+    margin:8px;
+    border:none;
+    border-radius:8px;
+}
+
+button{
+    background:#00aa00;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#00cc00;
+    transform:scale(1.05);
+}
+
+#resultado{
+    font-size:18px;
+    line-height:28px;
+}
+
+.ranking-item{
+    background:#1b4d1b;
+    margin:5px;
+    padding:8px;
+    border-radius:6px;
+}
+
+/* MIRA */
+#crosshair{
+    width:30px;
+    height:30px;
+    border:3px solid lime;
+    border-radius:50%;
+    position:fixed;
+    pointer-events:none;
+    display:none;
+    transform:translate(-50%,-50%);
+}
+
+/* TREINO */
+#alvo{
+    width:70px;
+    height:70px;
+    background:lime;
+    border-radius:50%;
+    position:fixed;
+    display:none;
+    cursor:pointer;
+}
+
+/* Criador */
+#criadorBox{
+    position:fixed;
+    bottom:20px;
+    right:20px;
+    background:#0d260d;
+    padding:15px;
+    border-radius:10px;
+    box-shadow:0 0 10px #00ff00;
+}
+
+#criadorBox button{
+    background:red;
+    margin-top:8px;
+}
+
+footer{
+    margin-top:40px;
+    padding:15px;
+    background:#0d260d;
+    font-size:14px;
+    color:#aaa;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+🍃 GUARANÁ SENSI BR 🍃
+</header>
+
+<div class="container">
+
+<div class="card">
+<h2>Gerar Sensibilidade</h2>
+
+<select id="ram">
+<option value="4">4GB RAM</option>
+<option value="6">6GB RAM</option>
+<option value="8">8GB RAM</option>
+</select>
+
+<select id="fps">
+<option value="60">60 FPS</option>
+<option value="120">120 FPS</option>
+</select>
+
+<br>
+<button onclick="gerar()">Gerar Agora</button>
+
+<div id="resultado"></div>
+</div>
+
+<div class="card">
+<h2>🏆 Ranking</h2>
+<input type="text" id="nick" placeholder="Seu Nick">
+<button onclick="salvar()">Salvar no Ranking</button>
+<div id="ranking"></div>
+</div>
+
+<div class="card">
+<h2>🎯 Mira Personalizada</h2>
+<input type="color" id="corMira">
+<button onclick="ativarMira()">Ativar</button>
+<button onclick="desativarMira()">Desativar</button>
+</div>
+
+<div class="card">
+<h2>🎮 Treino de Mira</h2>
+<button onclick="iniciarTreino()">Iniciar Treino</button>
+<p id="scoreTreino">Acertos: 0</p>
+</div>
+
+</div>
+
+<div id="crosshair"></div>
+<div id="alvo"></div>
+
+<!-- Criador removível -->
+<div id="criadorBox">
+<strong>Criador: Kauê Portela dos Santos</strong><br>
+<button onclick="fecharCriador()">Fechar</button>
+</div>
+
+<footer>
+© 2026 Guaraná Sensi BR - Todos os direitos reservados
+</footer>
+
+<script>
+let sensiAtual = {}
+let score = 0
+let treinoAtivo = false
+let mouseMoveHandler = null
+
+function gerar(){
+let ram = parseInt(document.getElementById("ram").value)
+let fps = parseInt(document.getElementById("fps").value)
+
+let base = 100
+if(ram === 4) base -= 10
+if(ram === 6) base -= 5
+if(fps === 120) base += 5
+
+sensiAtual = {
+geral: base,
+red: base - 5,
+x2: base - 10,
+x4: base - 15,
+awm: base - 20,
+olhadinha: 50
+}
+
+document.getElementById("resultado").innerHTML = `
+🍃 Geral: ${sensiAtual.geral}<br>
+🎯 Ponto Verde: ${sensiAtual.red}<br>
+🔭 Mira 2x: ${sensiAtual.x2}<br>
+🔬 Mira 4x: ${sensiAtual.x4}<br>
+🎯 Mira AWM: ${sensiAtual.awm}<br>
+👁 Olhadinha: ${sensiAtual.olhadinha}
+`
+}
+
+function salvar(){
+let nick = document.getElementById("nick").value.trim()
+if(!nick || !sensiAtual.geral){
+alert("Gere a sensi primeiro!")
+return
+}
+
+let ranking = JSON.parse(localStorage.getItem("ranking")) || []
+
+ranking.push({
+nick:nick,
+score:Math.floor(Math.random()*1000)
+})
+
+ranking.sort((a,b)=>b.score-a.score)
+ranking = ranking.slice(0,10)
+
+localStorage.setItem("ranking", JSON.stringify(ranking))
+mostrarRanking()
+}
+
+function mostrarRanking(){
+let ranking = JSON.parse(localStorage.getItem("ranking")) || []
+let div = document.getElementById("ranking")
+div.innerHTML = ""
+ranking.forEach((r,i)=>{
+div.innerHTML += `<div class="ranking-item">#${i+1} ${r.nick} - ${r.score}</div>`
+})
+}
+mostrarRanking()
+
+function ativarMira(){
+let mira = document.getElementById("crosshair")
+mira.style.display = "block"
+if(mouseMoveHandler) return
+mouseMoveHandler = function(e){
+mira.style.left = e.clientX+"px"
+mira.style.top = e.clientY+"px"
+}
+document.addEventListener("mousemove", mouseMoveHandler)
+}
+
+function desativarMira(){
+let mira = document.getElementById("crosshair")
+mira.style.display = "none"
+if(mouseMoveHandler){
+document.removeEventListener("mousemove", mouseMoveHandler)
+mouseMoveHandler = null
+}
+}
+
+document.getElementById("corMira").oninput = function(){
+document.getElementById("crosshair").style.borderColor = this.value
+}
+
+function iniciarTreino(){
+if(treinoAtivo) return
+treinoAtivo = true
+score = 0
+document.getElementById("scoreTreino").innerHTML = "Acertos: 0"
+document.getElementById("alvo").style.display = "block"
+moverAlvo()
+}
+
+function moverAlvo(){
+if(!treinoAtivo) return
+let alvo = document.getElementById("alvo")
+alvo.style.left = Math.random()*(window.innerWidth-100)+"px"
+alvo.style.top = Math.random()*(window.innerHeight-100)+"px"
+}
+
+document.getElementById("alvo").onclick = function(){
+if(!treinoAtivo) return
+score++
+document.getElementById("scoreTreino").innerHTML = "Acertos: "+score
+moverAlvo()
+}
+
+function fecharCriador(){
+document.getElementById("criadorBox").style.display = "none"
+}
+</script>
+
+</body>
+</html>
